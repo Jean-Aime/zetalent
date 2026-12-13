@@ -1,9 +1,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const apiOrigin = new URL(process.env.VITE_API_URL || 'http://localhost:4000/api').origin;
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'api-origin-in-csp',
+      transformIndexHtml(html) {
+        return html.replaceAll('http://localhost:4000', apiOrigin);
+      },
+    },
+  ],
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
