@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Mail, Phone, Clock, Send, Check, Twitter, Instagram, Youtube, Facebook } from 'lucide-react';
+import { MapPin, Mail, Phone, Clock, Send, Check, Twitter, Instagram, Youtube, Facebook, type LucideIcon } from 'lucide-react';
 import { Reveal } from '../../components/common/NewsCard';
 import { api } from '../../lib/api';
 
@@ -24,10 +24,10 @@ export function ContactPage() {
     }
   };
 
-  const contactInfo = [
+  const contactInfo: { icon: LucideIcon; title: string; lines: string[]; href?: string }[] = [
     { icon: MapPin, title: 'Visit Us', lines: ['KN 4 Avenue, Kigali Heights', 'Kigali, Rwanda'] },
     { icon: Mail, title: 'Email Us', lines: ['info@ztmedia.rw', 'news@ztmedia.rw'] },
-    { icon: Phone, title: 'Call Us', lines: ['+250 788 000 000', '+250 722 000 000'] },
+    { icon: Phone, title: 'Call Us', lines: ['+250 788 822 840'], href: 'tel:+250788822840' },
     { icon: Clock, title: 'Office Hours', lines: ['Mon - Fri: 8:00 - 18:00', 'Sat: 9:00 - 14:00'] },
   ];
 
@@ -144,7 +144,13 @@ export function ContactPage() {
                   <div>
                     <h3 className="font-semibold text-ink-900 dark:text-white text-sm">{info.title}</h3>
                     {info.lines.map((line, idx) => (
-                      <p key={idx} className="text-sm text-ink-500 dark:text-ink-400 mt-0.5">{line}</p>
+                      info.href ? (
+                        <a key={idx} href={info.href} className="block text-sm text-ink-500 dark:text-ink-400 mt-0.5 hover:text-gold-500 transition-colors">
+                          {line}
+                        </a>
+                      ) : (
+                        <p key={idx} className="text-sm text-ink-500 dark:text-ink-400 mt-0.5">{line}</p>
+                      )
                     ))}
                   </div>
                 </motion.div>

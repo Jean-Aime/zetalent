@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import {
   Users, User, Calendar, Newspaper, Mail, Award,
-  TrendingUp, ArrowRight, Clock, Trophy, ChevronRight,
+  TrendingUp, ArrowRight, Clock, Trophy, ChevronRight, AlertCircle, RefreshCw,
 } from 'lucide-react';
 import { api, getUser } from '../../lib/api';
 
@@ -33,6 +33,9 @@ export function AdminDashboard() {
   const [recentArticles, setRecentArticles] = useState<any[]>([]);
   const [recentMatches, setRecentMatches] = useState<any[]>([]);
   const [traffic, setTraffic] = useState<{ days: { label: string; visits: number }[]; total7d: number; changePercent: number | null; totalArticleViews: number } | null>(null);
+  const [trafficLoading, setTrafficLoading] = useState(true);
+  const [trafficError, setTrafficError] = useState<string | null>(null);
+  const [trafficReload, setTrafficReload] = useState(0);
   const user = getUser();
 
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -54,8 +57,22 @@ export function AdminDashboard() {
       // Most recent 4 matches (completed + upcoming)
       setRecentMatches([...matches].slice(0, 4));
     }).catch(() => {});
-    api.getTraffic().then(setTraffic).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    setTrafficLoading(true);
+    setTrafficError(null);
+    api.getTraffic()
+      .then(data => { if (active) setTraffic(data); })
+      .catch((error: unknown) => {
+        if (!active) return;
+        console.error('Failed to load dashboard traffic', error);
+        setTrafficError('Traffic analytics could not be loaded. Check your admin session and try again.');
+      })
+      .finally(() => { if (active) setTrafficLoading(false); });
+    return () => { active = false; };
+  }, [trafficReload]);
 
   const statCards = [
     { label: 'Total Teams', value: stats.teams, icon: Users, iconBg: 'bg-blue-500/10', iconColor: 'text-blue-500' },
@@ -192,7 +209,7 @@ export function AdminDashboard() {
               <h2 className="text-lg font-bold text-ink-900 dark:text-white">Traffic</h2>
               <p className="text-xs text-ink-400 dark:text-ink-500 mt-0.5">Last 7 days</p>
             </div>
-            {traffic?.changePercent != null && (
+            {!trafficLoading && !trafficError && traffic?.changePercent != null && (
               <span className={`flex items-center gap-1 text-xs font-semibold ${
                 traffic.changePercent >= 0 ? 'text-green-500' : 'text-red-400'
               }`}>
@@ -202,36 +219,56 @@ export function AdminDashboard() {
             )}
           </div>
           {/* Bar chart */}
-          <div className="flex items-end justify-between gap-2 h-40 mt-2">
-            {(traffic?.days ?? []).map((bar, i) => {
-              const max = Math.max(...(traffic?.days ?? []).map(d => d.visits), 1);
-              const pct = Math.round((bar.visits / max) * 100);
-              return (
-                <div key={i} className="flex flex-1 flex-col items-center gap-2">
-                  <div className="w-full flex items-end justify-center h-full">
-                    <motion.div
-                      title={`${bar.visits} visits`}
-                      initial={{ height: 0 }}
-                      animate={{ height: `${Math.max(pct, 4)}%` }}
-                      transition={{ duration: 0.6, delay: 0.3 + i * 0.05, ease: 'easeOut' }}
-                      className="w-full max-w-[28px] rounded-t-lg bg-gradient-to-t from-gold-400/40 to-gold-400 hover:from-gold-400 hover:to-gold-300 transition-colors cursor-pointer"
-                    />
+          {trafficLoading ? (
+            <div className="flex h-40 items-center justify-center gap-2 text-sm text-ink-400 dark:text-ink-500">
+              <RefreshCw className="h-4 w-4 animate-spin" /> Loading traffic…
+            </div>
+          ) : trafficError ? (
+            <div className="flex h-40 flex-col items-center justify-center gap-3 text-center">
+              <p role="alert" className="flex items-center gap-2 text-sm text-red-500">
+                <AlertCircle className="h-4 w-4 shrink-0" /> {trafficError}
+              </p>
+              <button onClick={() => setTrafficReload(value => value + 1)}
+                className="inline-flex items-center gap-2 text-xs font-semibold text-gold-500 hover:text-gold-400">
+                <RefreshCw className="h-3.5 w-3.5" /> Retry
+              </button>
+            </div>
+          ) : traffic?.days.length ? (
+            <div className="flex items-end justify-between gap-2 h-40 mt-2">
+              {traffic.days.map((bar, i) => {
+                const max = Math.max(...traffic.days.map(d => d.visits), 1);
+                const pct = Math.round((bar.visits / max) * 100);
+                return (
+                  <div key={`${bar.label}-${i}`} className="flex flex-1 flex-col items-center gap-2">
+                    <div className="w-full flex items-end justify-center h-full">
+                      <motion.div
+                        title={`${bar.visits} visits`}
+                        initial={{ height: 0 }}
+                        animate={{ height: `${Math.max(pct, 4)}%` }}
+                        transition={{ duration: 0.6, delay: 0.3 + i * 0.05, ease: 'easeOut' }}
+                        className="w-full max-w-[28px] rounded-t-lg bg-gradient-to-t from-gold-400/40 to-gold-400 hover:from-gold-400 hover:to-gold-300 transition-colors cursor-pointer"
+                      />
+                    </div>
+                    <span className="text-[10px] font-medium text-ink-400 dark:text-ink-500">{bar.label}</span>
                   </div>
-                  <span className="text-[10px] font-medium text-ink-400 dark:text-ink-500">{bar.label}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-5 pt-5 border-t border-ink-100 dark:border-ink-700/50 space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-ink-400 dark:text-ink-500">Page views (7d)</span>
-              <span className="font-semibold text-ink-900 dark:text-white">{(traffic?.total7d ?? 0).toLocaleString()}</span>
+                );
+              })}
             </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-ink-400 dark:text-ink-500">Article reads</span>
-              <span className="font-semibold text-ink-900 dark:text-white">{(traffic?.totalArticleViews ?? 0).toLocaleString()}</span>
+          ) : (
+            <p className="flex h-40 items-center justify-center text-sm text-ink-400 dark:text-ink-500">No traffic data for the last 7 days.</p>
+          )}
+          {!trafficLoading && !trafficError && (
+            <div className="mt-5 pt-5 border-t border-ink-100 dark:border-ink-700/50 space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-ink-400 dark:text-ink-500">Page views (7d)</span>
+                <span className="font-semibold text-ink-900 dark:text-white">{(traffic?.total7d ?? 0).toLocaleString()}</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-ink-400 dark:text-ink-500">Article reads</span>
+                <span className="font-semibold text-ink-900 dark:text-white">{(traffic?.totalArticleViews ?? 0).toLocaleString()}</span>
+              </div>
             </div>
-          </div>
+          )}
         </motion.div>
       </div>
 
