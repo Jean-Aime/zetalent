@@ -851,6 +851,7 @@ function ArticleForm({ form, localeTab, setLocaleTab, updateForm, updateTranslat
         {/* Body */}
         <label className="block text-xs font-semibold uppercase tracking-wider text-ink-400 dark:text-ink-500 mb-2">Body</label>
         <RichBodyEditor value={t.body} onChange={v => updateTranslation(localeTab, 'body', v)} placeholder="Write your article here…" />
+        <p className="text-xs text-ink-400 mt-2">Press Enter to start a new paragraph.</p>
         <p className="text-xs text-ink-400 mt-2">{wordCount(t.body)} words · ~{Math.ceil(wordCount(t.body) / 200)} min read</p>
       </div>
 

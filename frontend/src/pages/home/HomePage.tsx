@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, TrendingUp, Clock, Eye, Ticket } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, TrendingUp, Clock, Ticket } from 'lucide-react';
 import { SocialWall } from '../../components/home/SocialWall';
 import { FeaturedAthletes } from '../../components/home/FeaturedAthletes';
-import { SponsorsSection, NewsletterSection } from '../../components/home/SponsorsNewsletter';
+import { PartnersSection, NewsletterSection } from '../../components/home/SponsorsNewsletter';
 import { NewsCard, Reveal } from '../../components/common/NewsCard';
 import { api } from '../../lib/api';
 
@@ -34,11 +34,10 @@ function computeStats(matches: Match[]) {
 
 interface Article {
   id: string; slug: string; category: string; sport_slug: string;
-  image_url: string; published_at: string; views: number;
+  image_url: string; published_at: string;
   is_featured: boolean; is_trending: boolean; is_breaking: boolean;
   translations: Record<string, { title: string; excerpt: string; body: string }>;
 }
-interface Sport { id: string; slug: string; name: string; color: string; }
 interface Team { id: string; slug: string; name: string; city: string; sport_slug: string; logo_url: string; }
 interface Match {
   id: string; home_team_name: string; away_team_name: string;
@@ -138,26 +137,6 @@ function HomepageHero({ slides, matches }: { slides: Article[]; matches: Match[]
   );
 }
 
-/* ─── Sports Strip ─── */
-function SportsStrip({ sports }: { sports: Sport[] }) {
-  if (!sports.length) return null;
-  return (
-    <div className="border-b border-ink-100 dark:border-ink-700/50 bg-white dark:bg-ink-900 sticky top-[73px] z-30">
-      <div className="container-zt">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0">
-          {sports.map(sport => (
-            <Link key={sport.slug} to={`/sports/${sport.slug}`}
-              className="flex items-center gap-2 px-4 py-4 text-sm font-semibold text-ink-600 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white border-b-2 border-transparent hover:border-gold-400 transition-all whitespace-nowrap">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: sport.color }} />
-              {sport.name}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ─── Latest News ─── */
 function LatestNewsSection({ articles }: { articles: Article[] }) {
   const sorted = [...articles].sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
@@ -187,7 +166,6 @@ function LatestNewsSection({ articles }: { articles: Article[] }) {
                 {main.is_breaking && <div className="absolute top-4 left-4"><span className="chip bg-red-500 text-white animate-pulse text-xs">Breaking</span></div>}
                 <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 text-xs text-white/80">
                   <span className="flex items-center gap-1"><Clock size={11} /> {new Date(main.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                  <span className="flex items-center gap-1"><Eye size={11} /> {(main.views || 0).toLocaleString()}</span>
                 </div>
               </div>
             </Link>
@@ -359,19 +337,16 @@ function TrendingAndTeams({ articles, teams }: { articles: Article[]; teams: Tea
 /* ─── Main HomePage ─── */
 export function HomePage() {
   const [articles, setArticles] = useState<Article[]>([]);
-  const [sports, setSports] = useState<Sport[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
 
   useEffect(() => {
     Promise.all([
       api.getNews({ limit: '20' }),
-      api.getSports(),
       api.getTeams(),
       api.getMatches(),
-    ]).then(([a, s, t, m]) => {
+    ]).then(([a, t, m]) => {
       setArticles(a);
-      setSports(s);
       setTeams(t);
       setMatches(m);
     }).catch(() => {});
@@ -383,13 +358,12 @@ export function HomePage() {
   return (
     <>
       <HomepageHero slides={heroSlides} matches={matches} />
-      <SportsStrip sports={sports} />
       <LatestNewsSection articles={articles} />
       <FixturesAndPromo matches={matches.slice(0, 10)} />
       <TrendingAndTeams articles={articles} teams={teams} />
       <FeaturedAthletes />
       <SocialWall />
-      <SponsorsSection />
+      <PartnersSection />
       <NewsletterSection />
     </>
   );

@@ -40,7 +40,7 @@ export function AdminDashboard() {
   useEffect(() => {
     Promise.all([
       api.getTeams(), api.getPlayers(), api.getMatches(),
-      api.getAdminNews(), api.getSubscribers(), api.getSponsors(),
+      api.getAdminNews(), api.getSubscribers(), api.getAdminSponsors(),
     ]).then(([teams, players, matches, articles, subs, sponsors]) => {
       setStats({
         teams: teams.length, players: players.length, matches: matches.length,
@@ -63,7 +63,7 @@ export function AdminDashboard() {
     { label: 'Total Matches', value: stats.matches, icon: Calendar, iconBg: 'bg-orange-500/10', iconColor: 'text-orange-500' },
     { label: 'Articles', value: stats.articles, icon: Newspaper, iconBg: 'bg-gold-400/10', iconColor: 'text-gold-500' },
     { label: 'Newsletter Subs', value: stats.subscribers, icon: Mail, iconBg: 'bg-cyan-500/10', iconColor: 'text-cyan-500' },
-    { label: 'Sponsors', value: stats.sponsors, icon: Award, iconBg: 'bg-amber-500/10', iconColor: 'text-amber-500' },
+    { label: 'Partners', value: stats.sponsors, icon: Award, iconBg: 'bg-amber-500/10', iconColor: 'text-amber-500' },
   ];
 
   return (

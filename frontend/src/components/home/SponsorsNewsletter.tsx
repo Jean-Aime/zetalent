@@ -1,57 +1,72 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, ArrowRight, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Reveal } from '../common/NewsCard';
 import { api } from '../../lib/api';
 
-interface Sponsor {
+interface Partner {
   id: string; name: string; tier: string; logo_text: string; logo_url: string; website: string;
 }
 
-export function SponsorsSection() {
-  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+export function PartnersSection() {
+  const [partners, setPartners] = useState<Partner[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     api.getSponsors()
-      .then(data => setSponsors(data))
-      .catch(() => {});
+      .then(data => setPartners(data))
+      .catch(() => setLoadError(true));
   }, []);
 
-  if (!sponsors.length) return null;
-
   return (
-    <section className="py-12 border-y border-ink-100 dark:border-ink-700/50">
+    <section className="py-16 sm:py-20 bg-ink-50 dark:bg-ink-900/40 border-y border-ink-100 dark:border-ink-700/50">
       <div className="container-zt">
         <Reveal>
-          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-ink-400 mb-8">
-            Official Partners & Sponsors
-          </p>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div className="grid grid-cols-4 md:grid-cols-8 gap-4 items-center">
-            {sponsors.map((s, i) => (
-              <motion.div key={s.id} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-                viewport={{ once: true }} transition={{ delay: i * 0.05 }}
-                className={`flex items-center justify-center rounded-2xl border transition-all duration-300 hover:border-gold-400/50 hover:shadow-lg hover:shadow-gold-400/5 cursor-pointer ${
-                  s.tier === 'platinum'
-                    ? 'h-16 col-span-2 border-gold-400/30 bg-gold-400/5'
-                    : s.tier === 'gold'
-                    ? 'h-14 col-span-2 md:col-span-1 border-ink-200 dark:border-ink-700'
-                    : 'h-12 col-span-2 md:col-span-1 border-ink-100 dark:border-ink-800'
-                }`}>
-                {s.logo_url ? (
-                  <img src={s.logo_url} alt={s.name} className="h-8 max-w-full object-contain px-2" loading="lazy" />
-                ) : (
-                  <span className={`font-display font-bold ${
-                    s.tier === 'platinum' ? 'text-xl text-gold-500' : s.tier === 'gold' ? 'text-base text-ink-700 dark:text-ink-200' : 'text-sm text-ink-400'
-                  }`}>
-                    {s.logo_text || s.name}
-                  </span>
-                )}
-              </motion.div>
-            ))}
+          <div className="max-w-2xl mx-auto text-center">
+            <p className="section-label justify-center">Our partners</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink-900 dark:text-white mt-3">
+              Growing the game together
+            </h2>
+            <p className="text-ink-500 dark:text-ink-400 mt-3">
+              Meet the partners supporting women’s sports in Rwanda.
+            </p>
           </div>
         </Reveal>
+        {loadError ? (
+          <p className="mt-10 text-center text-sm text-red-500">Partner information is temporarily unavailable.</p>
+        ) : partners.length ? (
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+            {partners.map((partner, i) => {
+              const logo = partner.logo_url ? (
+                <img src={partner.logo_url} alt={partner.name} className="max-h-14 max-w-44 object-contain" loading="lazy" />
+              ) : (
+                <span className="font-display text-xl sm:text-2xl font-bold text-ink-800 dark:text-ink-100">
+                  {partner.logo_text || partner.name}
+                </span>
+              );
+
+              return (
+                <Reveal key={partner.id} delay={i * 0.06}>
+                  <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}
+                    className="flex h-32 w-60 items-center justify-center rounded-full border border-ink-100 bg-white px-8 shadow-lg shadow-ink-900/5 transition-colors hover:border-gold-400/50 dark:border-ink-700 dark:bg-ink-800">
+                    {partner.website && partner.website !== '#' ? (
+                      <a href={partner.website} target="_blank" rel="noopener noreferrer"
+                        aria-label={`Visit ${partner.name}`} className="flex h-full w-full items-center justify-center">
+                        {logo}
+                      </a>
+                    ) : logo}
+                  </motion.div>
+                </Reveal>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-10 text-center text-sm text-ink-400 dark:text-ink-500">Partner profiles will appear here soon.</p>
+        )}
+        <div className="mt-10 text-center">
+          <Link to="/contact" className="btn-gold">Become a partner <ArrowRight size={16} /></Link>
+        </div>
       </div>
     </section>
   );

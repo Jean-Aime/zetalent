@@ -64,7 +64,20 @@ const sponsorsRouter = require('express').Router();
 
 sponsorsRouter.get('/', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM sponsors WHERE is_active = true ORDER BY sort_order, tier');
+    const { rows } = await pool.query(
+      `SELECT * FROM sponsors WHERE is_active = true
+       ORDER BY CASE tier WHEN 'platinum' THEN 0 WHEN 'gold' THEN 1 ELSE 2 END, sort_order, name`
+    );
+    res.json(rows);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+sponsorsRouter.get('/admin', authenticate, async (_req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM sponsors
+       ORDER BY CASE tier WHEN 'platinum' THEN 0 WHEN 'gold' THEN 1 ELSE 2 END, sort_order, name`
+    );
     res.json(rows);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
@@ -72,12 +85,13 @@ sponsorsRouter.get('/', async (req, res) => {
 sponsorsRouter.use(authenticate);
 
 sponsorsRouter.post('/', async (req, res) => {
-  const { name, tier, logo_text, logo_url, website, sort_order } = req.body;
+  const { name, tier, logo_text, logo_url, website, sort_order, is_active } = req.body;
   if (!name) return res.status(400).json({ error: 'name is required' });
+  if (is_active !== undefined && typeof is_active !== 'boolean') return res.status(400).json({ error: 'is_active must be a boolean' });
   try {
     const { rows } = await pool.query(
-      `INSERT INTO sponsors (name, tier, logo_text, logo_url, website, sort_order) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [name, tier||'silver', logo_text, logo_url, website, sort_order||0]
+      `INSERT INTO sponsors (name, tier, logo_text, logo_url, website, sort_order, is_active) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+      [name, tier||'silver', logo_text, logo_url, website, sort_order||0, is_active ?? true]
     );
     res.status(201).json(rows[0]);
   } catch (err) { res.status(500).json({ error: err.message }); }

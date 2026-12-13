@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Clock, Eye, Calendar, ArrowLeft, Share2, Bookmark, Tag, Loader2, Copy, Check, Facebook } from 'lucide-react';
+import { Calendar, ArrowLeft, Share2, Bookmark, Tag, Loader2, Copy, Check, Facebook } from 'lucide-react';
 import { Reveal } from '../../components/common/NewsCard';
 import { api } from '../../lib/api';
 
@@ -16,7 +16,7 @@ function proxyUrl(url: string): string {
 interface Article {
   id: string; slug: string; category: string; sport_slug: string;
   author: string; author_avatar: string; image_url: string; image_alt: string;
-  published_at: string; read_time: number; views: number;
+  published_at: string;
   is_featured: boolean; is_trending: boolean; is_breaking: boolean;
   tags: string[];
   translations: Record<string, { title: string; excerpt: string; body: string }>;
@@ -104,21 +104,18 @@ function rewriteHtml(html: string): string {
     .replace(/&#39;/g, "'").replace(/&nbsp;/g, '\u00a0')
     .replace(/&rsquo;/g, '\u2019').replace(/&lsquo;/g, '\u2018')
     .replace(/&rdquo;/g, '\u201d').replace(/&ldquo;/g, '\u201c')
-    .replace(/&ndash;/g, '\u2013').replace(/&mdash;/g, '\u2014');
-  // Convert markdown images ![alt](url) to <img> tags
-  const withImgs = decoded.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) =>
-    `<img src="${proxyUrl(src)}" alt="${alt}" style="max-width:100%;height:auto;margin:1rem 0;" />`
+    .replace(/&ndash;/g, '\u2013').replace(/&mdash;/g, '\u2014')
+    .replace(/\r\n?/g, '\n');
+  const withImgs = (text: string) => text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) =>
+    `<img src="${proxyUrl(src)}" alt="${alt}" />`
   );
-  // Wrap plain text paragraphs (non-HTML lines) in <p> tags
-  if (!withImgs.trim().startsWith('<')) {
-    return withImgs.split(/\n{2,}/).map(p => {
-      const t = p.trim();
-      if (!t) return '';
-      if (t.startsWith('<')) return t;
-      return `<p>${t.replace(/\n/g, '<br />')}</p>`;
-    }).join('\n');
-  }
-  return withImgs;
+  if (decoded.trim().startsWith('<')) return withImgs(decoded);
+  return decoded
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => `<p>${withImgs(line)}</p>`)
+    .join('\n');
 }
 
 export function ArticlePage() {
@@ -200,8 +197,6 @@ export function ArticlePage() {
                     <p className="font-semibold text-ink-900 dark:text-white">{article.author}</p>
                     <div className="flex items-center gap-3 text-xs text-ink-400">
                       <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(article.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                      {article.read_time && <span className="flex items-center gap-1"><Clock size={12} /> {article.read_time} min read</span>}
-                      <span className="flex items-center gap-1"><Eye size={12} /> {(article.views || 0).toLocaleString()} views</span>
                     </div>
                   </div>
                 </div>
@@ -222,7 +217,7 @@ export function ArticlePage() {
             )}
 
             {/* Body */}
-            <div className="prose prose-lg dark:prose-invert max-w-none">
+            <div className="article-body prose prose-lg dark:prose-invert max-w-none">
               {body.trim() ? (
                 <div dangerouslySetInnerHTML={{ __html: rewriteHtml(body) }} />
               ) : (

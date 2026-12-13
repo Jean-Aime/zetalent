@@ -43,7 +43,7 @@ const navGroups: NavGroup[] = [
   {
     title: 'PLATFORM',
     items: [
-      { to: '/admin/sponsors', label: 'Sponsors', icon: Award },
+      { to: '/admin/sponsors', label: 'Partners', icon: Award },
       { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
       { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
       { to: '/admin/users', label: 'Users & Roles', icon: Shield },
@@ -147,7 +147,7 @@ export function AdminLayout() {
     { id: 1, text: 'New article published', time: '5m ago' },
     { id: 2, text: 'Match result added: Kigali Queens 2-1', time: '1h ago' },
     { id: 3, text: '12 new newsletter subscribers', time: '3h ago' },
-    { id: 4, text: 'Sponsor profile updated: RwandaTel', time: '1d ago' },
+    { id: 4, text: 'Partner profile updated', time: '1d ago' },
   ];
 
   return (

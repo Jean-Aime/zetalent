@@ -68,6 +68,22 @@
            transition-all duration-500 ease-smooth;
   }
 
+  .article-body p {
+    margin: 0 0 1.25rem;
+    line-height: 1.8;
+  }
+
+  .article-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .article-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+  }
+
   .glass {
     @apply bg-white/80 dark:bg-ink-900/80 backdrop-blur-xl border border-white/40 dark:border-ink-700/40;
   }

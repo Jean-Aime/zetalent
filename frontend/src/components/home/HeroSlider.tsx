@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, TrendingUp, Clock, Eye } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, TrendingUp, Clock } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { featuredNews } from '../../data/seed';
-import { formatDate, formatViews } from '../../utils/format';
+import { formatDate } from '../../utils/format';
 
 const SLIDE_DURATION = 6000;
 
@@ -74,7 +74,6 @@ export function HeroSlider() {
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-ink-300">
                 <span className="flex items-center gap-1.5"><Clock size={14} className="text-gold-400" /> {formatDate(slide.publishedAt, locale)}</span>
-                <span className="flex items-center gap-1.5"><Eye size={14} className="text-gold-400" /> {formatViews(slide.views)} views</span>
                 <span className="text-ink-400">By {slide.author}</span>
               </div>
               <Link to={`/news/${slide.slug}`} className="btn-gold mt-7 group">

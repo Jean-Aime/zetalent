@@ -6,7 +6,7 @@ const { authenticate } = require('../middleware/auth');
 
 const articleColumns = `a.id, a.slug, a.category, a.sport_slug, a.author, a.author_avatar,
   a.image_url, a.image_alt, a.published_at, a.read_time, a.is_featured,
-  a.is_trending, a.is_breaking, a.status, a.tags, a.views, a.created_at, a.updated_at`;
+  a.is_trending, a.is_breaking, a.status, a.tags, a.created_at, a.updated_at`;
 
 function validArticleStatus(status) {
   return ['draft', 'scheduled', 'published', 'private'].includes(status);

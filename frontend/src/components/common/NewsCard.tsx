@@ -20,7 +20,6 @@ export interface AnyArticle {
   sport_slug?: string;
   author?: string;
   author_avatar?: string;
-  views?: number;
   is_trending?: boolean;
   is_breaking?: boolean;
   is_featured?: boolean;
@@ -71,9 +70,6 @@ export function getArticleAuthor(a: AnyArticle): string {
 export function getArticleAuthorAvatar(a: AnyArticle): string {
   return a.author_avatar || a.authorAvatar || '';
 }
-export function getArticleViews(a: AnyArticle): number {
-  return a.views || 0;
-}
 export function isArticleTrending(a: AnyArticle): boolean {
   return !!(a.is_trending || a.trending);
 }
@@ -94,7 +90,6 @@ export function NewsCard({ article, variant = 'default', index = 0 }: NewsCardPr
   const date     = getArticleDate(article);
   const author   = getArticleAuthor(article);
   const avatar   = getArticleAuthorAvatar(article);
-  const views    = getArticleViews(article);
   const trending = isArticleTrending(article);
   const category = getArticleCategory(article);
 
@@ -143,7 +138,6 @@ export function NewsCard({ article, variant = 'default', index = 0 }: NewsCardPr
           <div className="flex items-center gap-3 mt-3 text-xs text-ink-400">
             <span>{author}</span>
             {date && <><span>•</span><span>{new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span></>}
-            {views > 0 && <><span>•</span><span>{views.toLocaleString()} views</span></>}
           </div>
         </div>
       </Link>

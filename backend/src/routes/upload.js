@@ -27,7 +27,9 @@ const upload = multer({
 
 router.post('/', authenticate, upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  const base = process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+  const forwardedProto = (req.get('x-forwarded-proto') || '').split(',')[0].trim();
+  const protocol = forwardedProto === 'https' || req.protocol === 'https' ? 'https' : 'http';
+  const base = `${protocol}://${req.get('host')}`;
   res.json({ url: `${base}/uploads/${req.file.filename}` });
 });
 

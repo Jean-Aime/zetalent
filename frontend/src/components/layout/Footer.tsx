@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Send, Heart } from 'lucide-react';
+import { Mail, Phone, MapPin, Send } from 'lucide-react';
 import { ZTLogo } from '../brand/ZTLogo';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { navigation, sports, sponsors } from '../../data/seed';
+import { navigation, sports } from '../../data/seed';
 import { getIcon } from '../../utils/icons';
 
 const socialLinks = [
@@ -73,7 +73,7 @@ export function Footer() {
                       to={`/sports/${sport.slug}`}
                       className="text-sm text-ink-400 hover:text-gold-400 transition-colors duration-200 flex items-center gap-2"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: sport.color }} />
+                      <span className="h-1.5 w-1.5 rounded-full bg-ink-500" />
                       {t(sport.name)}
                     </Link>
                   </li>
@@ -112,14 +112,7 @@ export function Footer() {
       <div className="border-t border-ink-800">
         <div className="container-zt py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-500">
           <p>© 2026 ZETALENT MEDIA. All rights reserved.</p>
-          <p className="flex items-center gap-1.5">
-            Built with <Heart size={12} className="text-gold-400 fill-gold-400" /> for women's sports in Rwanda
-          </p>
-          <div className="flex gap-4">
-            <a href="#" className="hover:text-gold-400 transition-colors">Privacy</a>
-            <a href="#" className="hover:text-gold-400 transition-colors">Terms</a>
-            <a href="#" className="hover:text-gold-400 transition-colors">Cookies</a>
-          </div>
+          <p>Built for women's sports in Rwanda</p>
         </div>
       </div>
     </footer>

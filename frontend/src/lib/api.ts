@@ -99,6 +99,7 @@ export const api = {
 
   // ── Sponsors ──────────────────────────────────────────────────────────────
   getSponsors: () => request<any[]>('/sponsors'),
+  getAdminSponsors: () => request<any[]>('/sponsors/admin'),
   createSponsor: (data: object) => request('/sponsors', { method: 'POST', body: JSON.stringify(data) }),
   updateSponsor: (id: string, data: object) => request(`/sponsors/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   deleteSponsor: (id: string) => request(`/sponsors/${id}`, { method: 'DELETE' }),

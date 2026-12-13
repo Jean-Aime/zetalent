@@ -1,14 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, Plus, Edit3, Trash2, X, Check, ExternalLink, GripVertical, Loader2, AlertCircle } from 'lucide-react';
-import { api } from '../../lib/api';
+import { Award, Plus, Edit3, Trash2, X, Check, ExternalLink, GripVertical, Loader2, AlertCircle, Upload } from 'lucide-react';
+import { api, uploadImage } from '../../lib/api';
 
 interface Sponsor {
   id: string; name: string; tier: 'platinum' | 'gold' | 'silver';
   logo_text: string; logo_url: string; website: string; sort_order: number; is_active: boolean;
 }
 interface FormState {
-  name: string; tier: string; logo_text: string; logo_url: string; website: string; sort_order: number;
+  name: string; tier: string; logo_text: string; logo_url: string; website: string; sort_order: number; is_active: boolean;
 }
 
 const tierConfig: Record<string, { label: string; bg: string; text: string; border: string; cardBg: string }> = {
@@ -17,7 +17,7 @@ const tierConfig: Record<string, { label: string; bg: string; text: string; bord
   silver: { label: 'Silver', bg: 'bg-ink-200/40 dark:bg-ink-600/30', text: 'text-ink-500 dark:text-ink-300', border: 'border-ink-300/40 dark:border-ink-600/40', cardBg: 'bg-gradient-to-br from-ink-200/20 to-transparent dark:from-ink-600/10' },
 };
 
-const emptyForm: FormState = { name: '', tier: 'silver', logo_text: '', logo_url: '', website: '', sort_order: 0 };
+const emptyForm: FormState = { name: '', tier: 'silver', logo_text: '', logo_url: '', website: '', sort_order: 0, is_active: true };
 
 export function AdminSponsors() {
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
@@ -28,13 +28,15 @@ export function AdminSponsors() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormState>(emptyForm);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { load(); }, []);
 
   async function load() {
     try {
       setLoading(true); setError(null);
-      const rows = await api.getSponsors();
+      const rows = await api.getAdminSponsors();
       setSponsors(rows);
     } catch (e: any) { setError(e.message); }
     finally { setLoading(false); }
@@ -42,15 +44,33 @@ export function AdminSponsors() {
 
   const sorted = [...sponsors].sort((a, b) => {
     const order = { platinum: 0, gold: 1, silver: 2 };
-    return (order[a.tier] ?? 3) - (order[b.tier] ?? 3) || a.name.localeCompare(b.name);
+    return (order[a.tier] ?? 3) - (order[b.tier] ?? 3)
+      || a.sort_order - b.sort_order
+      || a.name.localeCompare(b.name);
   });
 
   const startAdd = () => { setShowForm(true); setEditingId(null); setFormData(emptyForm); };
   const startEdit = (s: Sponsor) => {
     setEditingId(s.id); setShowForm(false); setDeleteConfirmId(null);
-    setFormData({ name: s.name, tier: s.tier, logo_text: s.logo_text || '', logo_url: s.logo_url || '', website: s.website || '', sort_order: s.sort_order || 0 });
+    setFormData({ name: s.name, tier: s.tier, logo_text: s.logo_text || '', logo_url: s.logo_url || '', website: s.website || '', sort_order: s.sort_order || 0, is_active: s.is_active });
   };
   const cancelForm = () => { setShowForm(false); setEditingId(null); setFormData(emptyForm); };
+
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadingLogo(true);
+    setError(null);
+    try {
+      const logoUrl = await uploadImage(file);
+      setFormData(prev => ({ ...prev, logo_url: logoUrl }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Logo upload failed');
+    } finally {
+      setUploadingLogo(false);
+      event.target.value = '';
+    }
+  };
 
   const saveForm = async () => {
     if (!formData.name) return;
@@ -83,12 +103,12 @@ export function AdminSponsors() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 dark:text-white tracking-tight">Sponsors Management</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink-900 dark:text-white tracking-tight">Partners Management</h1>
           <p className="text-sm text-ink-500 dark:text-ink-400 mt-1">
-            {sponsors.length} sponsors · {sponsors.filter(s => s.tier === 'platinum').length} platinum · {sponsors.filter(s => s.tier === 'gold').length} gold · {sponsors.filter(s => s.tier === 'silver').length} silver
+            {sponsors.length} partners · {sponsors.filter(s => s.tier === 'platinum').length} platinum · {sponsors.filter(s => s.tier === 'gold').length} gold · {sponsors.filter(s => s.tier === 'silver').length} silver
           </p>
         </div>
-        <button onClick={startAdd} className="btn-gold text-sm"><Plus className="h-4 w-4" /> Add Sponsor</button>
+        <button onClick={startAdd} className="btn-gold text-sm"><Plus className="h-4 w-4" /> Add Partner</button>
       </motion.div>
 
       {error && (
@@ -109,12 +129,12 @@ export function AdminSponsors() {
             exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
             <div className="card-zt p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-ink-900 dark:text-white">{editingId ? 'Edit Sponsor' : 'Add New Sponsor'}</h3>
+                <h3 className="text-base font-bold text-ink-900 dark:text-white">{editingId ? 'Edit Partner' : 'Add New Partner'}</h3>
                 <button onClick={cancelForm} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 dark:hover:bg-ink-700 transition-colors"><X className="h-4 w-4" /></button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 mb-2">Sponsor Name</label>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 mb-2">Partner Name</label>
                   <input type="text" value={formData.name} onChange={e => update('name', e.target.value)} placeholder="e.g. RwandaTel" className="input-zt" />
                 </div>
                 <div>
@@ -138,19 +158,31 @@ export function AdminSponsors() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 mb-2">Logo URL (optional)</label>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 mb-2">Logo URL or upload (optional)</label>
                   <input type="text" value={formData.logo_url} onChange={e => update('logo_url', e.target.value)} placeholder="https://..." className="input-zt" />
+                  <input ref={logoFileRef} type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                  <button type="button" onClick={() => logoFileRef.current?.click()} disabled={uploadingLogo}
+                    className="mt-2 inline-flex items-center gap-2 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-50 disabled:opacity-50 dark:border-ink-700 dark:text-ink-300 dark:hover:bg-ink-700">
+                    {uploadingLogo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    {uploadingLogo ? 'Uploading logo…' : 'Upload logo'}
+                  </button>
+                  <p className="mt-1 text-xs text-ink-400">A transparent PNG works best.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-ink-400 mb-2">Sort Order</label>
                   <input type="number" value={formData.sort_order} onChange={e => update('sort_order', Number(e.target.value))} min={0} className="input-zt" />
                 </div>
               </div>
+              <label className="flex items-center gap-3 text-sm text-ink-600 dark:text-ink-300">
+                <input type="checkbox" checked={formData.is_active} onChange={e => update('is_active', e.target.checked)}
+                  className="h-4 w-4 accent-gold-400" />
+                Show this partner on the homepage
+              </label>
               <div className="flex items-center justify-end gap-3 pt-2 border-t border-ink-100 dark:border-ink-700/50">
                 <button onClick={cancelForm} className="px-5 py-2.5 text-sm font-semibold text-ink-600 dark:text-ink-300 rounded-full hover:bg-ink-100 dark:hover:bg-ink-700 transition-colors">Cancel</button>
                 <button onClick={saveForm} disabled={saving} className="btn-gold text-sm">
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                  {editingId ? 'Update Sponsor' : 'Add Sponsor'}
+                  {editingId ? 'Update Partner' : 'Add Partner'}
                 </button>
               </div>
             </div>
@@ -207,7 +239,7 @@ export function AdminSponsors() {
       {!loading && sponsors.length === 0 && (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-100 dark:bg-ink-700/50 mb-3"><Award className="h-7 w-7 text-ink-400" /></div>
-          <p className="text-sm font-medium text-ink-600 dark:text-ink-300">No sponsors yet</p>
+          <p className="text-sm font-medium text-ink-600 dark:text-ink-300">No partners yet</p>
         </div>
       )}
 
@@ -219,9 +251,9 @@ export function AdminSponsors() {
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
               onClick={e => e.stopPropagation()} className="card-zt p-6 max-w-sm w-full">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/10 mb-4"><Trash2 className="h-6 w-6 text-red-500" /></div>
-              <h3 className="text-lg font-bold text-ink-900 dark:text-white mb-1">Delete Sponsor?</h3>
+              <h3 className="text-lg font-bold text-ink-900 dark:text-white mb-1">Delete Partner?</h3>
               <p className="text-sm text-ink-500 dark:text-ink-400 mb-5">
-                "{sponsors.find(s => s.id === deleteConfirmId)?.name}" will be permanently removed.
+                "{sponsors.find(s => s.id === deleteConfirmId)?.name}" will be permanently removed from the partners section.
               </p>
               <div className="flex items-center justify-end gap-3">
                 <button onClick={() => setDeleteConfirmId(null)} className="px-5 py-2.5 text-sm font-semibold text-ink-600 dark:text-ink-300 rounded-full hover:bg-ink-100 dark:hover:bg-ink-700 transition-colors">Cancel</button>

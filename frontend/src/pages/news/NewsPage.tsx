@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Search, SlidersHorizontal, X, Loader2, Clock, Eye } from 'lucide-react';
+import { Search, SlidersHorizontal, X, Loader2, Clock } from 'lucide-react';
 import { Reveal } from '../../components/common/NewsCard';
 import { api } from '../../lib/api';
 
@@ -23,7 +23,7 @@ const newsCategories = [
 interface Article {
   id: string; slug: string; category: string; sport_slug: string;
   author: string; image_url: string; published_at: string;
-  views: number; is_featured: boolean; is_trending: boolean; is_breaking: boolean;
+  is_featured: boolean; is_trending: boolean; is_breaking: boolean;
   translations: Record<string, { title: string; excerpt: string; body: string }>;
 }
 
@@ -64,7 +64,7 @@ export function NewsPage() {
     if (activeCategory !== 'all') r = r.filter(a => a.category === activeCategory);
     if (activeSport !== 'all') r = r.filter(a => a.sport_slug === activeSport);
     if (sort === 'latest') r.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
-    else r.sort((a, b) => (b.views || 0) - (a.views || 0));
+    else r.sort((a, b) => Number(b.is_trending) - Number(a.is_trending) || new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
     return r;
   }, [articles, search, activeCategory, activeSport, sort]);
 
@@ -127,7 +127,7 @@ export function NewsPage() {
                 <select value={sort} onChange={e => setSort(e.target.value as 'latest' | 'trending')}
                   className="text-sm font-medium bg-transparent text-ink-700 dark:text-ink-200 focus:outline-none cursor-pointer">
                   <option value="latest">Latest</option>
-                  <option value="trending">Most Viewed</option>
+                  <option value="trending">Trending</option>
                 </select>
               </div>
             </div>
@@ -160,7 +160,6 @@ export function NewsPage() {
                     <p className="text-sm text-ink-500 dark:text-ink-400 line-clamp-2 flex-1">{getExcerpt(article)}</p>
                     <div className="flex items-center justify-between mt-4 pt-4 border-t border-ink-100 dark:border-ink-700 text-xs text-ink-400">
                       <span className="flex items-center gap-1"><Clock size={11} /> {new Date(article.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      <span className="flex items-center gap-1"><Eye size={11} /> {(article.views || 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </Link>
