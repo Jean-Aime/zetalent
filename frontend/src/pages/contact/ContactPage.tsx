@@ -24,9 +24,14 @@ export function ContactPage() {
     }
   };
 
-  const contactInfo: { icon: LucideIcon; title: string; lines: string[]; href?: string }[] = [
+  const contactInfo: { icon: LucideIcon; title: string; lines: string[]; href?: string; hrefs?: string[] }[] = [
     { icon: MapPin, title: 'Visit Us', lines: ['KN 4 Avenue, Kigali Heights', 'Kigali, Rwanda'] },
-    { icon: Mail, title: 'Email Us', lines: ['info@ztmedia.rw', 'news@ztmedia.rw'] },
+    {
+      icon: Mail,
+      title: 'Email Us',
+      lines: ['info@zetalent-media.com', 'zetalentmedia@gmail.com'],
+      hrefs: ['mailto:info@zetalent-media.com', 'mailto:zetalentmedia@gmail.com'],
+    },
     { icon: Phone, title: 'Call Us', lines: ['+250 788 822 840'], href: 'tel:+250788822840' },
     { icon: Clock, title: 'Office Hours', lines: ['Mon - Fri: 8:00 - 18:00', 'Sat: 9:00 - 14:00'] },
   ];
@@ -143,15 +148,16 @@ export function ContactPage() {
                   </span>
                   <div>
                     <h3 className="font-semibold text-ink-900 dark:text-white text-sm">{info.title}</h3>
-                    {info.lines.map((line, idx) => (
-                      info.href ? (
-                        <a key={idx} href={info.href} className="block text-sm text-ink-500 dark:text-ink-400 mt-0.5 hover:text-gold-500 transition-colors">
+                    {info.lines.map((line, idx) => {
+                      const href = info.hrefs?.[idx] ?? info.href;
+                      return href ? (
+                        <a key={idx} href={href} className="block text-sm text-ink-500 dark:text-ink-400 mt-0.5 hover:text-gold-500 transition-colors">
                           {line}
                         </a>
                       ) : (
                         <p key={idx} className="text-sm text-ink-500 dark:text-ink-400 mt-0.5">{line}</p>
-                      )
-                    ))}
+                      );
+                    })}
                   </div>
                 </motion.div>
               ))}

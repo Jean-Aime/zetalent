@@ -91,6 +91,10 @@ export function Footer() {
                 </li>
                 <li className="flex items-center gap-3">
                   <Mail size={16} className="text-gold-400 shrink-0" />
+                  <a href="mailto:info@zetalent-media.com" className="text-ink-400 hover:text-gold-400 transition-colors">info@zetalent-media.com</a>
+                </li>
+                <li className="flex items-center gap-3">
+                  <Mail size={16} className="text-gold-400 shrink-0" />
                   <a href="mailto:zetalentmedia@gmail.com" className="text-ink-400 hover:text-gold-400 transition-colors">zetalentmedia@gmail.com</a>
                 </li>
                 <li className="flex items-center gap-3">

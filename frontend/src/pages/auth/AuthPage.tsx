@@ -131,7 +131,7 @@ export function AuthPage() {
 
                 <p className="mt-5 text-center text-xs text-ink-500">
                   Staff access only —{' '}
-                  <a href="mailto:info@ztmedia.rw" className="text-gold-500 hover:text-gold-400">
+                  <a href="mailto:info@zetalent-media.com" className="text-gold-500 hover:text-gold-400">
                     contact your administrator
                   </a>
                 </p>

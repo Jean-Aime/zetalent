@@ -46,7 +46,7 @@ export function AdminSettings() {
   const [general, setGeneral] = useState<GeneralSettings>({
     platformName: 'ZT Media',
     tagline: 'Zetalent Media — Empowering Women\'s Sports in Rwanda',
-    contactEmail: 'info@ztmedia.rw',
+    contactEmail: 'info@zetalent-media.com',
     twitter: 'https://twitter.com/ztmedia_rw',
     instagram: 'https://instagram.com/ztmedia_rw',
     youtube: 'https://youtube.com/@ztmediasports',
