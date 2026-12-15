@@ -21,7 +21,7 @@ export default defineConfig({
     headers: {
       'Content-Security-Policy':
         "default-src 'self'; " +
-        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://platform.twitter.com https://cdn.syndication.twimg.com; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://platform.twitter.com https://cdn.syndication.twimg.com https://pagead2.googlesyndication.com; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://platform.twitter.com; " +
         "font-src 'self' data: https://fonts.gstatic.com; " +
         "connect-src 'self' http://localhost:4000 https://zetalent-media.com https://api.twitter.com https://syndication.twitter.com https://drjhesyheyywwrtzhfrt.supabase.co; " +
